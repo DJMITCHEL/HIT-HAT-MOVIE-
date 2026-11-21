@@ -1,0 +1,30 @@
+name: Build VST3
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $vst3 = Get-ChildItem -Path build -Recurse -Directory -Filter "Hit Hat Movie.vst3" | Select-Object -First 1
+          if (-not $vst3) { throw "No se encontró el VST3" }
+          Compress-Archive -Path $vst3.FullName -DestinationPath HitHatMovie-VST3-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HitHatMovie-VST3-Windows
+          path: HitHatMovie-VST3-Windows.zip
