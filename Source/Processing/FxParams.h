@@ -47,9 +47,14 @@ struct EqParams
 };
 
 // Parámetros de Compresor
+
 struct CompParams
 {
     bool enabled = false;
+    bool bypass = false;   // <-- añadir esta línea
+    float thresholdDb = -12.0f;
+    ...
+};
 
     float thresholdDb = -12.0f;  // -60..0 dB
     float ratio = 4.0f;          // 1..20 (1:1 a 20:1)
