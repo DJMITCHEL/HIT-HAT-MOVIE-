@@ -11,6 +11,7 @@
 namespace mhat
 {
 
+#include "../Processing/Biquad.h"
 // Parámetros de un canal del mixer
 struct MixerChannelParams
 {
