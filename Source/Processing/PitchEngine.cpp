@@ -37,7 +37,7 @@ float PitchEngine::detectPitchYin(const float* samples, int numSamples, float sa
 
     // Aplicar ventana de Hann
     for (int i = 0; i < windowSize; ++i)
-        window[i] *= 0.5f * (1.0f - std::cos(2.0f * float(M_PI) * i / (windowSize - 1)));
+        window[i] *= 0.5f * (1.0f - std::cos(2.0f * float(3.14159265358979323846f) * i / (windowSize - 1)));
 
     // YIN: diferencia acumulada normalizada
     std::vector<float> d(tauMax, 0.0f);
