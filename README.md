@@ -1,57 +1,68 @@
-# Hit Hat Movie
+# M-HAT - DJ MICHEL Hi-Hat Creation Studio
+> Para continuar el proyecto en otra cuenta: leer primero **HANDOFF.md**.
+> **Fase 5 DSP + Fase 6 completadas (tests). UI/JUCE pendiente de compilar.**
+Plugin VST3 (JUCE + CMake) para FL Studio en Windows 64 bits.
 
-Plugin VST3 (Windows, para FL Studio) de **DJ Mitchel** para crear y mover hi-hats de trap, drill y rap.
+## Estado: Fase 6 (Mixer + Master)
+### Núcleo (probado sin JUCE)
+- Fases 1-4: AudioEngine, Sampler, MidiEngine, MidiPatternEditor
+- **Fase 5 DSP implementado y testeado:**
+  - Procesadores por golpe: EQ (3 bandas), Compresor, Saturación, Transient, Reverb, Delay
+  - Cadena FX: Pitch → Volume → Pan → EQ → Comp → Sat → Trans → Rev → Delay
+  - Start/Length/Reverse reales con fundidos (0.5ms/2ms)
+  - Compresor con monitor atómico (GR real, curva transferencia, attack/release)
+  - Detección de tono YIN + nombres nota convención FL (C5 = MIDI 60)
+- **Fase 6 implementada y testeada:**
+  - **MixerEngine:** 10 canales (hasta 92), Volume/Pan/Pitch/Fine/Mute/Solo, medidores Peak/RMS atómicos, solo exclusivo
+  - **MasterProcessor:** Master Vol → EQ(3b) → Comp → Sat → Limiter, medidores Peak/RMS/PeakHold, curva transferencia comp
+  - Tests: `cmake -S . -B build-tests -DMHAT_ONLY_TESTS=ON && cmake --build build-tests && ctest --test-dir build-tests`
 
-- Carga **tu propio hi-hat** (wav, mp3, aiff o flac, de hasta 10 s): arrástralo al recuadro o tócalo.
-- **26 patrones** en carpetas: Trap (10), Drill (8) y Rap (8). Cada uno trae sus velocidades, rolls, fantasmas, swing y hats abiertos.
-- **Movimiento de paneo** (10 estilos): vaivén, ping-pong, zigzag, humano, roll que se abre, etc.
-- **Tono**: sube o baja el hi-hat hasta 12 semitonos, y **Caída en rolls** hace que los rolls cambien de tono.
-- **Visualizador en vivo**: cada golpe muestra su volumen en el canal izquierdo y derecho, más una curva con el tono.
-- **Arrastra el patrón como MIDI** al piano roll de FL Studio (todas las notas en C5).
+### UI/JUCE (pendiente compilar)
+- Panel FX con sliders por módulo (Fase 5)
+- CompresorView: curva transferencia, osciloscopio in/out/GR, medidores dB, attack/release
+- Vista "Notas" en piano roll (teclado + nombres de nota)
+- Tono detectado en SamplesPage + botón "Afinar"
+- **MIXER tab:** 10 tiras con faders, pan, pitch, mute, solo, medidores, acceso FX
+- **MASTER tab:** Master Vol, EQ, Comp, Sat, Limiter, medidores Peak/RMS + Hold
+- **PITCH tab:** afinación global, detune
+- Plugin redimensionable + selector escala (50%-200%)
+- Indicador tempo DAW visible
 
-## Compilar con GitHub (lo más fácil)
+## Compilar en local
+```bash
+# Solo tests (rápido, sin JUCE)
+cmake -S . -B build-tests -DMHAT_ONLY_TESTS=ON
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
 
-1. Crea un repositorio en GitHub y sube todo el contenido de esta carpeta.
-2. Entra a la pestaña **Actions**. El flujo **Build VST3** se ejecuta solo con cada push.
-3. Cuando termine (unos 10–15 minutos la primera vez), abre la ejecución y descarga el artefacto **HitHatMovie-VST3-Windows**.
-4. Descomprime y copia la carpeta `Hit Hat Movie.vst3` en `C:\Program Files\Common Files\VST3`.
-5. En FL Studio: **Options > Manage plugins > Find installed plugins**.
-
-## Compilar en tu PC
-
-Necesitas Visual Studio 2022 (con "Desarrollo para el escritorio con C++") y CMake.
-
-```
-cmake -S . -B build
+# Plugin completo (descarga JUCE 8.0.6)
+cmake -B build -A x64
 cmake --build build --config Release
 ```
+VST3: `build/MHAT_artefacts/Release/VST3/M-HAT.vst3` → copiar a `C:\Program Files\Common Files\VST3\`
 
-El plugin queda en `build/HitHatMovie_artefacts/Release/VST3/`.
+## Compilar con GitHub
+1. Subir a repo **privado** GitHub
+2. Actions → M-HAT-VST3 → corregir errores compilación (log)
+3. Cada push ejecuta tests + compila VST3
 
-## Cómo usarlo en FL Studio
+## Archivos importantes
+- `HANDOFF.md` — Estado completo, reglas, plan Fase 5
+- `INSTALACION_Y_COMPILACION.md` — Guía paso a paso
+- `FASE5_COMPLETADA.md` — Resumen técnico Fase 5
+- `FASE6_COMPLETADA.md` — Resumen técnico Fase 6
+- `docs/ARCHITECTURE.md` — Arquitectura detallada
+- `docs/ESPECIFICACION_ORIGINAL.md` — Especificación original del usuario
 
-El plugin es un **instrumento** (generador): suena solo, sin MIDI de entrada.
+## Tus MIDIs
+No subas MIDIs de terceros a repo público. Usa "Carpeta de MIDIs..." dentro del plugin para apuntar a ellos.
+87 MIDIs entregados (algunos de terceros: khemics, 1loushi). Nota dominante 60 (C5 FL).
+**Aún NO se han entregado WAVs** → pedir 1-2 para probar sampler.
 
-1. Añádelo al Channel Rack y carga tu hi-hat.
-2. Elige carpeta, patrón y movimiento.
-3. Dale a play en el transporte de FL: el plugin sigue el tempo y la posición del proyecto.
-   Con el transporte parado, el visualizador se mueve solo como vista previa, pero no suena.
-4. Para editar el patrón, arrastra el botón **Arrastra el patrón (MIDI)** al piano roll de un canal con tu hi-hat. También puedes tocarlo para guardar el `.mid` en `Documentos/HitHatMovie`.
-
-## Estructura
-
-```
-CMakeLists.txt            Proyecto y descarga de JUCE
-Source/Patterns.*         Los 26 patrones y los 10 movimientos de paneo
-Source/PluginProcessor.*  Audio: reproduce el sample, tono, paneo, exporta MIDI
-Source/PluginEditor.*     Interfaz: búho, carpetas, visualizador, botón MIDI
-.github/workflows/        Compilación automática en Windows
-```
-
-## Notas
-
-- Este código no se compiló antes de entregarlo (no había JUCE disponible), así que puede salir algún error de compilación. Si pasa, copia el error de la pestaña Actions y se corrige.
-- Los patrones están hechos con convenciones comunes de cada género, no copiados de canciones concretas. Los paneos son sugerencias para ajustar de oído.
-- La tipografía del título usa Impact (viene con Windows). Si quieres una fuente tipo graffiti, hay que incluirla en el proyecto.
-- JUCE se distribuye bajo licencia AGPLv3 o licencia comercial. Si vas a vender o repartir el plugin sin publicar el código, revisa las condiciones en juce.com/juce-8-licence.
-- Ideas para después: función para analizar tus propios audios y extraer patrones de hi-hat, más carpetas, y Mac.
+## Próximos pasos
+1. Subir a GitHub → corregir errores compilación JUCE (Fases 1-6)
+2. Probar en FL Studio 26 (WAVs, MIDI, tempo, FX, drag&drop, Mixer, Master)
+3. **Fase 7:** UI pestañas PITCH, MIXER, MASTER
+4. **Fase 8:** Presets (6 base: DJ MICHEL DARK HATS, DETROIT TRAP HATS, DRILL HATS, FAST ROLLS, STREET HATS, AMERIKANO HATS)
+5. **Fase 9:** Export WAV estéreo 16/24-bit, 44.1/48 kHz
+6. **Fase 10:** Test completo FL Studio
