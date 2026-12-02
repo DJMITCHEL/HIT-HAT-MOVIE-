@@ -11,8 +11,8 @@ namespace mhat
 // Detector en dB, suavizado attack/release en dominio dB, makeup gain, bypass
 // Incluye monitor para visualización en tiempo real (entrada, salida, GR)
 
-struct CompParams
-{
+struct CompParams;
+
     bool enabled = false;
     bool bypass = false;
 
