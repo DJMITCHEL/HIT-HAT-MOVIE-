@@ -8,7 +8,14 @@ namespace mhat
 // Saturación tipo tanh con compensación de ganancia
 // driveDb: 0..48 dB, mix: 0..1
 
-struct SatParams;  // forward
+struct SatParams
+{
+    bool enabled = false;
+    bool bypass = false;  // <-- AÑADE ESTA LÍNEA
+    float driveDb = 0.0f;   // 0..48 dB
+    float mix = 0.5f;       // 0..1
+    ...
+};
 
 class SaturationProcessor
 {
