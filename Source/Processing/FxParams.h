@@ -152,6 +152,9 @@ struct FxParams
 
     // Reset a valores por defecto
     static FxParams defaults() { return {}; }
+git add Source/Processing/Compressor.h Source/Processing/PitchEngine.cpp Source/Mixer/MixerEngine.h Source/Processing/Saturation.h Source/Processing/FxParams.h
+git commit -m "Fix compilation errors: atomic copy, M_PI, include paths, missing bypass fields"
+git push origin main
 };
 
 // Añadir FxParams al Hit (se usa desde MidiPatternEditor / Pattern.h)
