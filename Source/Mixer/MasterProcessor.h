@@ -1,7 +1,7 @@
 #pragma once
-
+#include "../Processing/FxParams.h"
 #include "../Processing/Compressor.h"
-#include "../Processing/EqProcessor.h"
+#include "../Processing/Biquad.h"
 #include "../Processing/Saturation.h"
 #include <atomic>
 
