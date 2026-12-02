@@ -1,4 +1,5 @@
 #pragma once
+
 #include "../Processing/FxParams.h"
 #include "../Processing/Compressor.h"
 #include "../Processing/Biquad.h"
@@ -87,6 +88,16 @@ struct MasterMeters
         peakHoldL.store(-120.0f, std::memory_order_relaxed);
         peakHoldR.store(-120.0f, std::memory_order_relaxed);
     }
+
+    void reset()
+    {
+        peakL.store(-120.0f, std::memory_order_relaxed);
+        peakR.store(-120.0f, std::memory_order_relaxed);
+        rmsL.store(-120.0f, std::memory_order_relaxed);
+        rmsR.store(-120.0f, std::memory_order_relaxed);
+        peakHoldL.store(-120.0f, std::memory_order_relaxed);
+        peakHoldR.store(-120.0f, std::memory_order_relaxed);
+    }
 };
 
 
@@ -103,7 +114,7 @@ public:
         comp.prepare(sampleRate);
         sat.prepare(sampleRate);
         limiterPrepare(sampleRate);
-        meters = {};
+        meters.reset();
     }
 
     void setParams(const MasterParams& p)
@@ -264,8 +275,7 @@ public:
         comp.reset();
         sat.reset();
         limiterGainSmooth = 1.0f;
-        meters = {};
-        compMonitor = {};
+        meters.reset();
     }
 
 private:
